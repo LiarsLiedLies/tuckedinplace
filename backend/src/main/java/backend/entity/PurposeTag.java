@@ -1,4 +1,3 @@
 package backend.entity;
 
-public class PurposeTag {
-}
+public enum PurposeTag { RELAX, READ, STUDY, WORK }

@@ -1,4 +1,3 @@
 package backend.entity;
 
-public class PlaceType {
-}
+public enum PlaceType { CAFE, LIBRARY, PARK, NOOK }
