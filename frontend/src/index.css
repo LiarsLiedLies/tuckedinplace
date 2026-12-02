@@ -16,3 +16,17 @@ button:disabled { opacity: 0.6; }
 textarea { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; font-family: inherit; resize: vertical; }
 .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; }
 .readonly { background: #eee; }
+.container.wide { max-width: 1100px; }
+.card.wide { max-width: 640px; }
+.layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+.map { height: 440px; width: 100%; border-radius: 8px; display: block; }
+.map.small { height: 300px; }
+.list { max-height: 440px; overflow-y: auto; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.spot-card { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.spot-card a, .container a { color: #2980b9; }
+.tag { display: inline-block; background: #e8f1f8; border-radius: 10px; padding: 1px 8px; font-size: 12px; margin: 4px 4px 4px 0; }
+button.secondary { background: #7f8c8d; }
+button.danger { background: #c0392b; }
+.review { border-top: 1px solid #ddd; padding: 8px 0; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
