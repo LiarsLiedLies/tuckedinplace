@@ -46,3 +46,8 @@ Web platform for quiet-spot discovery (IT342 Project Increment 1: User Accounts 
 | GET | /api/user/dashboard | USER |
 | GET | /api/owner/dashboard | OWNER |
 | GET | /api/admin/dashboard | ADMIN |
+
+## External systems and failure behavior
+- **Nominatim (OpenStreetMap)**: the backend looks up the address of a new spot (2 s connect / 3 s read timeout). If it is down or slow the spot is saved without an address and a warning is logged.
+- **Gmail SMTP**: reset emails use 5 s timeouts. If sending fails the error is logged and the reset link is written to the backend log; the user still sees the normal confirmation message.
+- **OpenStreetMap tiles**: loaded by the browser for the map; no API key.
