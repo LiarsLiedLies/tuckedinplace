@@ -51,3 +51,24 @@ Web platform for quiet-spot discovery (IT342 Project Increment 1: User Accounts 
 - **Nominatim (OpenStreetMap)**: the backend looks up the address of a new spot (2 s connect / 3 s read timeout). If it is down or slow the spot is saved without an address and a warning is logged.
 - **Gmail SMTP**: reset emails use 5 s timeouts. If sending fails the error is logged and the reset link is written to the backend log; the user still sees the normal confirmation message.
 - **OpenStreetMap tiles**: loaded by the browser for the map; no API key.
+
+## Environment variables (backend)
+| Variable | Required | Purpose |
+|---|---|---|
+| `JWT_SECRET` | Yes | Signing key for login tokens, at least 32 characters |
+| `DB_USERNAME`, `DB_PASSWORD` | No (default `root` / empty) | MySQL login |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | No | Gmail address and app password for reset emails; without them the reset link is printed in the backend log |
+| `CORS_ALLOWED_ORIGINS` | No (default `http://localhost:5173`) | Allowed frontend origin |
+| `GEOCODER_USER_AGENT` | No | Identifying text sent to Nominatim |
+
+Never commit these values. `.env` files are git-ignored.
+
+## Running the backend tests
+The tests use an in-memory H2 database and their own settings in `backend/src/test/resources/application.properties`, so MySQL and the variables above are not needed.
+
+```
+cd backend
+./mvnw test          # Windows: .\mvnw.cmd test
+```
+In IntelliJ you can also open the Maven tab and run `backend > Lifecycle > test`.
+The suite covers valid requests, validation errors (400), missing login (401), access to another user's data (403), missing records (404), duplicates (409) and the geocoding and mail services being unavailable.
