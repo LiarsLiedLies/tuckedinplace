@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import backend.dto.PageResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -18,8 +19,15 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @GetMapping
-    public List<ReviewResponse> list(Authentication auth, @PathVariable("spotId") Long spotId) {
-        return reviewService.list(spotId, auth.getName());
+    public PageResponse<ReviewResponse> list(Authentication auth, @PathVariable("spotId") Long spotId,
+                                             @RequestParam(name = "page", defaultValue = "0") int page,
+                                             @RequestParam(name = "size", defaultValue = "10") int size) {
+        return reviewService.list(spotId, auth.getName(), page, size);
+    }
+
+    @GetMapping("/mine")
+    public ReviewResponse mine(Authentication auth, @PathVariable("spotId") Long spotId) {
+        return reviewService.getMine(spotId, auth.getName());
     }
 
     @PutMapping

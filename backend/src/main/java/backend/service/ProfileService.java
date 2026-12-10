@@ -40,6 +40,7 @@ public class ProfileService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must be different from the current password");
         }
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
     }
 

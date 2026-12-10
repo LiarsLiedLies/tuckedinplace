@@ -27,6 +27,9 @@ public class Spot {
     @Column(length = 1000)
     private String description;
 
+    @Column(length = 300)
+    private String address;
+
     @Column(nullable = false)
     private double latitude;
 

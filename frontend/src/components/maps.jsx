@@ -8,7 +8,15 @@ import icon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import shadow from 'leaflet/dist/images/marker-shadow.png';
 import { rating } from '../utils/spots';
 
-L.Icon.Default.mergeOptions({ iconUrl: icon, iconRetinaUrl: icon2x, shadowUrl: shadow });
+const markerIcon = L.icon({
+    iconUrl: icon,
+    iconRetinaUrl: icon2x,
+    shadowUrl: shadow,
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41],
+});
 
 export const DEFAULT_CENTER = [10.3157, 123.8854];
 const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -33,7 +41,7 @@ export function SpotsMap({ spots, center, fit = false, zoom = 13 }) {
             <TileLayer attribution={ATTRIBUTION} url={TILES} />
             <View spots={spots} center={center} fit={fit} zoom={zoom} />
             {spots.map((s) => (
-                <Marker key={s.id} position={[s.latitude, s.longitude]}>
+                <Marker key={s.id} icon={markerIcon} position={[s.latitude, s.longitude]}>
                     <Popup>
                         <strong>{s.title}</strong>
                         <br />
@@ -66,7 +74,7 @@ export function LocationPicker({ value, onChange, center }) {
             <TileLayer attribution={ATTRIBUTION} url={TILES} />
             <Recenter center={center} />
             <ClickHandler onChange={onChange} />
-            {value && <Marker position={[value.lat, value.lng]} />}
+            {value && <Marker icon={markerIcon} position={[value.lat, value.lng]} />}
         </MapContainer>
     );
 }
