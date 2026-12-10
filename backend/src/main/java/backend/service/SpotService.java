@@ -1,19 +1,21 @@
 package backend.service;
 
+import backend.dto.PageResponse;
 import backend.dto.SpotDtos.*;
 import backend.entity.*;
 import backend.repository.ReviewRepository;
 import backend.repository.SpotRepository;
+import backend.repository.SpotSpecs;
 import backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.Comparator;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,23 +26,23 @@ public class SpotService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public List<SpotResponse> search(String email, Double minQuiet, PlaceType category, PurposeTag purpose,
-                                     String q, Double lat, Double lng, Double radiusKm) {
-        String needle = (q == null || q.isBlank()) ? null : q.trim().toLowerCase();
-        List<SpotResponse> result = spotRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
-                .filter(s -> minQuiet == null || s.getAvgQuiet() >= minQuiet)
-                .filter(s -> category == null || s.getCategory() == category)
-                .filter(s -> purpose == null || s.getPurpose() == purpose)
-                .filter(s -> needle == null
-                        || s.getTitle().toLowerCase().contains(needle)
-                        || (s.getDescription() != null && s.getDescription().toLowerCase().contains(needle)))
-                .map(s -> toResponse(s, email, lat, lng))
-                .filter(r -> radiusKm == null || r.distanceKm() == null || r.distanceKm() <= radiusKm)
-                .toList();
-        if (lat != null && lng != null) {
-            result = result.stream().sorted(Comparator.comparingDouble(SpotResponse::distanceKm)).toList();
+    public PageResponse<SpotResponse> search(String email, Double minQuiet, PlaceType category, PurposeTag purpose,
+                                             String q, Double lat, Double lng, Double radiusKm, int page, int size) {
+        if ((lat != null && (lat < -90 || lat > 90)) || (lng != null && (lng < -180 || lng > 180))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Latitude or longitude is out of range");
         }
-        return result;
+        if (minQuiet != null && (minQuiet < 1 || minQuiet > 5)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "minQuiet must be between 1 and 5");
+        }
+        boolean near = lat != null && lng != null;
+        Double radius = (near && radiusKm != null) ? Math.min(Math.max(radiusKm, 0.1), 200.0) : null;
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        int safePage = Math.max(page, 0);
+        Pageable pageable = near
+                ? PageRequest.of(safePage, safeSize)
+                : PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<Spot> result = spotRepository.findAll(SpotSpecs.filter(minQuiet, category, purpose, q, lat, lng, radius), pageable);
+        return PageResponse.of(result.map(s -> toResponse(s, email, lat, lng)));
     }
 
     @Transactional(readOnly = true)

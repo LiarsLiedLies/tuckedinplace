@@ -12,6 +12,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import backend.dto.PageResponse;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -24,10 +28,20 @@ public class ReviewService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public List<ReviewResponse> list(Long spotId, String email) {
+    public PageResponse<ReviewResponse> list(Long spotId, String email, int page, int size) {
         findSpot(spotId);
-        return reviewRepository.findBySpotIdOrderByCreatedAtDesc(spotId).stream()
-                .map(r -> toResponse(r, email)).toList();
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50),
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+        return PageResponse.of(reviewRepository.findBySpotId(spotId, pageable).map(r -> toResponse(r, email)));
+    }
+
+    @Transactional(readOnly = true)
+    public ReviewResponse getMine(Long spotId, String email) {
+        findSpot(spotId);
+        User user = findUser(email);
+        return reviewRepository.findBySpotIdAndUserId(spotId, user.getId())
+                .map(r -> toResponse(r, email))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You have not reviewed this spot"));
     }
 
     @Transactional

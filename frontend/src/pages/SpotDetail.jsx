@@ -15,20 +15,39 @@ export default function SpotDetail() {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
+    const [hasMine, setHasMine] = useState(false);
+    const [reviewInfo, setReviewInfo] = useState({ page: 0, totalPages: 1 });
 
     const load = useCallback(async () => {
         try {
-            const [s, r] = await Promise.all([api.get(`/api/spots/${id}`), api.get(`/api/spots/${id}/reviews`)]);
+            const [s, r] = await Promise.all([
+                api.get(`/api/spots/${id}`),
+                api.get(`/api/spots/${id}/reviews`, { params: { page: 0, size: 10 } }),
+            ]);
             setSpot(s.data);
-            setReviews(r.data);
-            const mine = r.data.find((x) => x.mine);
-            if (mine) {
-                setForm({ quietnessRating: String(mine.quietnessRating), comfortRating: String(mine.comfortRating), howItFelt: mine.howItFelt || '' });
+            setReviews(r.data.content);
+            setReviewInfo({ page: r.data.page, totalPages: r.data.totalPages });
+            try {
+                const m = await api.get(`/api/spots/${id}/reviews/mine`);
+                setForm({ quietnessRating: String(m.data.quietnessRating), comfortRating: String(m.data.comfortRating), howItFelt: m.data.howItFelt || '' });
+                setHasMine(true);
+            } catch {
+                setHasMine(false);
             }
         } catch (err) {
             setError(err.response?.data?.message || 'Could not load this spot');
         }
     }, [id]);
+
+    const loadMoreReviews = async () => {
+        try {
+            const { data } = await api.get(`/api/spots/${id}/reviews`, { params: { page: reviewInfo.page + 1, size: 10 } });
+            setReviews((prev) => [...prev, ...data.content]);
+            setReviewInfo({ page: data.page, totalPages: data.totalPages });
+        } catch (err) {
+            setError(err.response?.data?.message || 'Could not load more reviews');
+        }
+    };
 
     useEffect(() => {
         load();
@@ -55,6 +74,7 @@ export default function SpotDetail() {
     };
 
     const deleteReview = async () => {
+        if (!window.confirm('Delete your review?')) return;
         setError('');
         setMessage('');
         try {
@@ -78,8 +98,6 @@ export default function SpotDetail() {
     };
 
     if (!spot) return <div className="container">{error ? <p className="error">{error}</p> : 'Loading...'}</div>;
-
-    const hasMine = reviews.some((r) => r.mine);
 
     return (
         <div className="container wide">
@@ -135,6 +153,9 @@ export default function SpotDetail() {
                     {r.howItFelt && <div>{r.howItFelt}</div>}
                 </div>
             ))}
+            {reviewInfo.page + 1 < reviewInfo.totalPages && (
+                <button type="button" className="secondary" onClick={loadMoreReviews}>Load more reviews</button>
+            )}
         </div>
     );
 }
