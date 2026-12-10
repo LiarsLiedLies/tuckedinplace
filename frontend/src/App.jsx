@@ -15,6 +15,7 @@ import ResetPassword from './pages/ResetPassword';
 import Spots from './pages/Spots';
 import SpotForm from './pages/SpotForm';
 import SpotDetail from './pages/SpotDetail';
+import NotFound from './pages/NotFound';
 
 function Unauthorized() {
   const { user } = useAuth();
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/spots/new" element={<ProtectedRoute><SpotForm /></ProtectedRoute>} />
         <Route path="/spots/:id" element={<ProtectedRoute><SpotDetail /></ProtectedRoute>} />
         <Route path="/spots/:id/edit" element={<ProtectedRoute><SpotForm /></ProtectedRoute>} />
+        <Route path="*" element={<NotFound />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
