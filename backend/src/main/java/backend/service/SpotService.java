@@ -24,6 +24,7 @@ public class SpotService {
     private final SpotRepository spotRepository;
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
+    private final GeocodingService geocodingService;
 
     @Transactional(readOnly = true)
     public PageResponse<SpotResponse> search(String email, Double minQuiet, PlaceType category, PurposeTag purpose,
@@ -54,7 +55,12 @@ public class SpotService {
     public SpotResponse create(String email, SpotRequest req) {
         Spot spot = new Spot();
         spot.setCreatedBy(findUser(email));
+        boolean moved = spot.getLatitude() != req.latitude() || spot.getLongitude() != req.longitude();
         apply(spot, req);
+        if (moved || spot.getAddress() == null) {
+            spot.setAddress(geocodingService.reverse(spot.getLatitude(), spot.getLongitude()).orElse(spot.getAddress()));
+        }
+        spot.setAddress(geocodingService.reverse(spot.getLatitude(), spot.getLongitude()).orElse(null));
         return toResponse(spotRepository.save(spot), email, null, null);
     }
 
@@ -104,7 +110,7 @@ public class SpotService {
 
     private SpotResponse toResponse(Spot s, String email, Double lat, Double lng) {
         Double distance = (lat == null || lng == null) ? null : haversineKm(lat, lng, s.getLatitude(), s.getLongitude());
-        return new SpotResponse(s.getId(), s.getTitle(), s.getDescription(), s.getLatitude(), s.getLongitude(),
+        return new SpotResponse(s.getId(), s.getTitle(), s.getDescription(), s.getAddress(), s.getLatitude(), s.getLongitude(),
                 s.getCategory(), s.getPurpose(), s.getAvgQuiet(), s.getAvgComfort(), s.getReviewCount(),
                 s.getCreatedBy().getId(), s.getCreatedBy().getName(), s.getCreatedAt(), distance, isOwner(s, email));
     }

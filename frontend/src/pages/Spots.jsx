@@ -68,7 +68,7 @@ export default function Spots() {
         <div className="container wide">
             <h1>Browse quiet spots</h1>
             <div className="filters">
-                <input name="q" placeholder="Search title or description" value={filters.q} onChange={onChange} />
+                <input name="q" placeholder="Search title, description or address" value={filters.q} onChange={onChange} />
                 <select name="minQuiet" value={filters.minQuiet} onChange={onChange}>
                     <option value="">Any quietness</option>
                     <option value="3">Quietness 3.0+</option>
@@ -104,6 +104,7 @@ export default function Spots() {
                         {spots.map((s) => (
                             <div key={s.id} className="spot-card">
                                 <Link to={`/spots/${s.id}`}><strong>{s.title}</strong></Link>
+                                {s.address && <div className="addr">{s.address}</div>}
                                 <div>
                                     <span className="tag">{labelOf(CATEGORIES, s.category)}</span>
                                     <span className="tag">{labelOf(PURPOSES, s.purpose)}</span>

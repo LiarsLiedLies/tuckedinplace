@@ -108,6 +108,7 @@ export default function SpotDetail() {
                 <span className="tag">{labelOf(PURPOSES, spot.purpose)}</span>
             </div>
             <p>{spot.description || 'No description provided.'}</p>
+            {spot.address && <p><small>Address: {spot.address}</small></p>}
             <p>
                 <strong>Quietness:</strong> {rating(spot, 'avgQuiet')} / 5 &nbsp; <strong>Comfort:</strong> {rating(spot, 'avgComfort')} / 5
                 &nbsp; ({spot.reviewCount} {spot.reviewCount === 1 ? 'review' : 'reviews'})

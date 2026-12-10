@@ -30,7 +30,8 @@ public final class SpotSpecs {
                 String like = "%" + q.trim().toLowerCase().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
                 p.add(cb.or(
                         cb.like(cb.lower(root.<String>get("title")), like, '\\'),
-                        cb.like(cb.lower(root.<String>get("description")), like, '\\')));
+                        cb.like(cb.lower(root.<String>get("description")), like, '\\'),
+                        cb.like(cb.lower(root.<String>get("address")), like, '\\')));
             }
             if (lat != null && lng != null) {
                 Expression<Double> dLat = cb.diff(root.<Double>get("latitude"), lat);

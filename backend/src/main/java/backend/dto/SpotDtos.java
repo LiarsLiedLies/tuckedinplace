@@ -22,8 +22,8 @@ public class SpotDtos {
             @NotNull(message = "Purpose is required") PurposeTag purpose
     ) {}
 
-    public record SpotResponse(Long id, String title, String description, double latitude, double longitude,
-                               PlaceType category, PurposeTag purpose, double avgQuiet, double avgComfort,
-                               int reviewCount, Long createdById, String createdByName, LocalDateTime createdAt,
-                               Double distanceKm, boolean mine) {}
+    public record SpotResponse(Long id, String title, String description, String address,
+                               double latitude, double longitude, PlaceType category, PurposeTag purpose,
+                               double avgQuiet, double avgComfort, int reviewCount, Long createdById,
+                               String createdByName, LocalDateTime createdAt, Double distanceKm, boolean mine) {}
 }
