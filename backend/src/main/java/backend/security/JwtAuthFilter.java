@@ -36,6 +36,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 Claims claims = jwtUtil.parse(header.substring(7));
                 if (!blacklist.existsById(claims.getId())) {
                     userRepository.findByEmail(claims.getSubject()).ifPresent(user -> {
+                        Integer tokenVersion = claims.get("tv", Integer.class);
+                        // A token issued before the last password change is no longer valid.
+                        if (tokenVersion == null || tokenVersion != user.getTokenVersion()) {
+                            return;
+                        }
                         var auth = new UsernamePasswordAuthenticationToken(
                                 user.getEmail(), null,
                                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
